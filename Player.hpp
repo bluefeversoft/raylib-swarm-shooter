@@ -12,7 +12,7 @@ class CollisionMap;
 class Player
 {
 public:
-    Player(Texture2D* tex);
+    Player(const std::string& textureName);
 
     void Draw() const;
     void Update(float delta);

@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include "raylib.h"
 #include "Transform2D.hpp"
 
@@ -10,6 +11,6 @@ struct Sprite
     const Texture2D* texture = nullptr;
     Vector2 pivot = { 0.5f, 0.5f };
 
-    void Init(Texture2D* tex);
+    void Init(const std::string& textureName);
     void Draw(const Transform2D& transform) const;
 };

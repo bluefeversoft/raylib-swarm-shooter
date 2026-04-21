@@ -3,9 +3,9 @@
 #include "GameInput.hpp"
 
 
-Player::Player(Texture2D* tex)
+Player::Player(const std::string& textureName)
 {
-    _sprite.Init(tex);
+    _sprite.Init(textureName);
     _sprite.pivot = GameConfig::PLAYER_PIVOT;
     _transform.scale = GameConfig::PLAYER_SCALE;
     _movement.speed = GameConfig::PLAYER_SPEED;

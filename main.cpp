@@ -2,6 +2,8 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "GameConfig.hpp"
+#include "ResourceManager.hpp"
+#include "ResourceKeys.hpp"
 #include "GameInput.hpp"
 #include "CollisionMap.hpp"
 #include "Player.hpp"
@@ -13,19 +15,15 @@ int main()
     InitWindow(GameConfig::BASE_W, GameConfig::BASE_H, "Swarm");
     SetTargetFPS(60);  
     DisableCursor();
+    RM::get().Load();
 
     Vector2 pos = GetMonitorPosition(1); 
     SetWindowPosition(pos.x + 320, pos.y + 180);
     //SetWindowSize(1920, 1080);
 
-    ChangeDirectory(TextFormat("%s/../assets/images", GetApplicationDirectory()));
-
-    Texture2D background = LoadTexture("Floor.png");
-    Texture2D walls = LoadTexture("Walls.png");
-    Texture2D playerTex = LoadTexture("survivor-idle_shotgun_0.png");
-    Image collisionImg = LoadImage("gameBgCollision.png");
+    const Texture2D& background = RM::get().GetTexture(RK::GAME_BG);
     CollisionMap collisionMap;
-    collisionMap.Init(&collisionImg);
+    collisionMap.Init(RK::GAME_BG_COLLISION);
 
     RenderTexture2D canvas = LoadRenderTexture(GameConfig::BASE_W, GameConfig::BASE_H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_BILINEAR);
@@ -35,7 +33,7 @@ int main()
     float halfW = GameConfig::BASE_W * 0.5f;
     float halfH = GameConfig::BASE_H * 0.5f;
 
-    Player player(&playerTex);
+    Player player(RK::PLAYER);
     player.SetPosition({mapW * 0.5f, mapH * 0.5f});
     player.SetCollisionMap(&collisionMap);
 
@@ -64,7 +62,7 @@ int main()
         BeginMode2D(camera);
             DrawTexture(background, 0, 0, WHITE);
             player.Draw();
-            DrawTexture(walls, 0, 0, WHITE);
+            DrawTexture(RM::get().GetTexture(RK::GAME_FG), 0, 0, WHITE);
         EndMode2D();
         DrawRectangle(0, GameConfig::BASE_H - 32, GameConfig::BASE_W, 32, ColorAlpha(DARKBLUE, 0.6f));
         
@@ -91,11 +89,8 @@ int main()
         EndDrawing();
     }
 
-    UnloadTexture(background);
-    UnloadTexture(walls);
-    UnloadTexture(playerTex);
     UnloadRenderTexture(canvas);
-    UnloadImage(collisionImg);
+    RM::get().Unload();
     CloseWindow();
     return 0;
 }

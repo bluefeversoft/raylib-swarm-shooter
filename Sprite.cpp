@@ -1,12 +1,12 @@
 #include "Sprite.hpp"
-
+#include "ResourceManager.hpp"
 
 bool Sprite::showDebug = false;
 
 
-void Sprite::Init(Texture2D* tex)
+void Sprite::Init(const std::string& textureName)
 {
-    texture = tex;
+    texture = &RM::get().GetTexture(textureName);
 }
 
 void Sprite::Draw(const Transform2D& transform) const
