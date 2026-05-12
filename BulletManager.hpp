@@ -1,9 +1,5 @@
 #pragma once
 #include "Bullet.hpp"
-
-
-#pragma once
-#include "Bullet.hpp"
 #include <vector>
 #include <memory>
 

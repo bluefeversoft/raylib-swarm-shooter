@@ -23,6 +23,7 @@ void ResourceManager::Load()
     loadTexture(RK::GAME_BG, "Floor.png");
     loadTexture(RK::GAME_FG, "Walls.png");
     loadTexture(RK::BULLET, "bullet.png");
+    loadTexture(RK::COCKROACH_MOVE, "cockroach-move.png");
 
     loadImage(RK::GAME_BG_COLLISION, "gameBgCollision.png");
 

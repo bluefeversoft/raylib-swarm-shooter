@@ -46,6 +46,13 @@ int main()
 
     BulletManager bullets;
 
+    Sprite testSprite;
+    testSprite.Init(RK::COCKROACH_MOVE, 64, 64, 8, 8.0f);
+
+    Transform2D testTransform;
+    testTransform.position = { GameConfig::MAP_W * 0.5f + 200.0f, GameConfig::MAP_H * 0.5f };
+    testTransform.scale = 1.4f;
+
     while (!WindowShouldClose())
     {
         if (IsKeyPressed(KEY_F1)) Sprite::showDebug = !Sprite::showDebug;
@@ -61,6 +68,7 @@ int main()
 
         player.Update(dt);
         bullets.Update(dt);
+        testSprite.Update(dt);
         
 
         camera.target = player.GetPosition();
@@ -74,6 +82,7 @@ int main()
             DrawTexture(background, 0, 0, WHITE);
             player.Draw();
             bullets.Draw();
+            testSprite.Draw(testTransform);
             DrawTexture(RM::get().GetTexture(RK::GAME_FG), 0, 0, WHITE);
         EndMode2D();
         DrawRectangle(0, GameConfig::BASE_H - 32, GameConfig::BASE_W, 32, ColorAlpha(DARKBLUE, 0.6f));
