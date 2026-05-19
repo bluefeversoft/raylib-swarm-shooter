@@ -26,7 +26,7 @@ void Bullet::Deactivate()
 {
     _alive = false;
     _transform.position = GameConfig::OFFSCREEN_POSITION;
-    _velocity = {0.0f, 0.0f };
+    _velocity = { 0.0f, 0.0f };
 }
 
 void Bullet::Update(float dt)

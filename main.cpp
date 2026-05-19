@@ -9,22 +9,21 @@
 #include "CollisionMap.hpp"
 #include "BulletManager.hpp"
 #include "Player.hpp"
-#include "Enemy.hpp"
-
+#include "EnemyManager.hpp"
 
 int main()
 {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(GameConfig::BASE_W, GameConfig::BASE_H, "Swarm");
-    SetTargetFPS(60);  
+    SetTargetFPS(60);
     DisableCursor();
     RM::get().Load();
 
-    Vector2 pos = GetMonitorPosition(1); 
+    Vector2 pos = GetMonitorPosition(1);
     SetWindowPosition(pos.x + 320, pos.y + 180);
-    //SetWindowSize(1920, 1080);
+    // SetWindowSize(1920, 1080);
 
-    const Texture2D& background = RM::get().GetTexture(RK::GAME_BG);
+    const Texture2D &background = RM::get().GetTexture(RK::GAME_BG);
     GameConfig::MAP_H = (float)background.height;
     GameConfig::MAP_W = (float)background.width;
     CollisionMap collisionMap;
@@ -43,30 +42,45 @@ int main()
     Camera2D camera = {};
     camera.zoom = 1.0f;
     camera.target = player.GetPosition();
-    camera.offset = { halfW, halfH };
+    camera.offset = {halfW, halfH};
 
     BulletManager bullets;
 
-    Enemy enemy;
-    enemy.SetPosition({ GameConfig::MAP_W * 0.5f + 200.0f, GameConfig::MAP_H * 0.5f });
-    enemy.SetPlayer(&player);
+    EnemyManager enemies;
+    enemies.Init(&player);
+    enemies.Spawn({GameConfig::MAP_W * 0.5f + 200.0f, GameConfig::MAP_H * 0.5f});
 
     while (!WindowShouldClose())
     {
-        if (IsKeyPressed(KEY_F1)) Sprite::showDebug = !Sprite::showDebug;
+        if (IsKeyPressed(KEY_F1))
+            Sprite::showDebug = !Sprite::showDebug;
+
+        if (IsKeyPressed(KEY_L))
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                enemies.Spawn({RandomFloat(0.0f, GameConfig::MAP_W),
+                               RandomFloat(0.0f, GameConfig::MAP_H)});
+            }
+        }
+
+        if (IsKeyPressed(KEY_K))
+        {
+            enemies.DeactivateAll();
+        }
 
         GI::get().Update();
 
-        float dt = GetFrameTime();       
+        float dt = GetFrameTime();
 
-        if(GI::get().State().shoot)
+        if (GI::get().State().shoot)
         {
             bullets.Spawn(player.GetFiringPosition(), GI::get().State().aimAngle);
         }
 
         player.Update(dt);
         bullets.Update(dt);
-        enemy.Update(dt);        
+        enemies.Update(dt);
 
         camera.target = player.GetPosition();
 
@@ -76,35 +90,37 @@ int main()
         BeginTextureMode(canvas);
         ClearBackground(BLACK);
         BeginMode2D(camera);
-            DrawTexture(background, 0, 0, WHITE);
-            player.Draw();
-            bullets.Draw();
-            enemy.Draw();
-            DrawTexture(RM::get().GetTexture(RK::GAME_FG), 0, 0, WHITE);
+        DrawTexture(background, 0, 0, WHITE);
+        player.Draw();
+        bullets.Draw();
+        enemies.Draw();
+        DrawTexture(RM::get().GetTexture(RK::GAME_FG), 0, 0, WHITE);
         EndMode2D();
         DrawRectangle(0, GameConfig::BASE_H - 32, GameConfig::BASE_W, 32, ColorAlpha(DARKBLUE, 0.6f));
-        
+
         DrawText(TextFormat("Player: %.0f,%.0f", player.GetPosition().x, player.GetPosition().y), 12, GameConfig::BASE_H - 24, 20, LIME);
         DrawText(TextFormat("Camera: %.0f,%.0f", camera.target.x, camera.target.y), 256, GameConfig::BASE_H - 24, 20, LIME);
         DrawText(TextFormat("Aim: %.1f", GI::get().State().aimAngle), 512, GameConfig::BASE_H - 24, 20, LIME);
-        DrawText(TextFormat("Bullets: %d/%d", bullets.CountAlive(), bullets.GetPoolTotal()), 
-                                        700, GameConfig::BASE_H - 24, 20, LIME);
+
+        DrawText(TextFormat("Bullets: %d/%d  Enemies: %d/%d",
+                            bullets.CountAlive(), bullets.GetPoolTotal(),
+                            enemies.CountAlive(), enemies.GetPoolTotal()),
+                 700, GameConfig::BASE_H - 24, 20, LIME);
         EndTextureMode();
 
         float scale = std::min(
             (float)GetScreenWidth() / GameConfig::BASE_W,
-            (float)GetScreenHeight() / GameConfig::BASE_H
-        );
+            (float)GetScreenHeight() / GameConfig::BASE_H);
 
         float offsetX = (GetScreenWidth() - GameConfig::BASE_W * scale) * 0.5f;
         float offsetY = (GetScreenHeight() - GameConfig::BASE_H * scale) * 0.5f;
-        
-        Rectangle src  = { 0, 0, (float)GameConfig::BASE_W, -(float)GameConfig::BASE_H };
-        Rectangle dest = { offsetX, offsetY, GameConfig::BASE_W * scale, GameConfig::BASE_H * scale };
-        
+
+        Rectangle src = {0, 0, (float)GameConfig::BASE_W, -(float)GameConfig::BASE_H};
+        Rectangle dest = {offsetX, offsetY, GameConfig::BASE_W * scale, GameConfig::BASE_H * scale};
+
         BeginDrawing();
-            ClearBackground(BLACK);          
-            DrawTexturePro(canvas.texture, src, dest, {0, 0}, 0.0f, WHITE);
+        ClearBackground(BLACK);
+        DrawTexturePro(canvas.texture, src, dest, {0, 0}, 0.0f, WHITE);
         EndDrawing();
     }
 
