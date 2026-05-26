@@ -17,6 +17,7 @@ int main()
     InitWindow(GameConfig::BASE_W, GameConfig::BASE_H, "Swarm");
     SetTargetFPS(60);
     DisableCursor();
+    SetExitKey(KEY_NULL);
     RM::get().Load();
 
     Vector2 pos = GetMonitorPosition(1);
@@ -52,6 +53,13 @@ int main()
 
     while (!WindowShouldClose())
     {
+        if (IsKeyPressed(KEY_Q))
+            break;
+        if(IsKeyPressed(KEY_ESCAPE))
+        {
+            if(IsCursorHidden()) EnableCursor();
+            else DisableCursor();
+        }
         if (IsKeyPressed(KEY_F1))
             GameConfig::SHOW_DEBUG = !GameConfig::SHOW_DEBUG;
 
@@ -82,12 +90,12 @@ int main()
             if(!bullet->IsAlive()) continue;
             for (auto& enemy : enemies.GetPool())
             {
-                if(!enemy->IsAlive()) continue;
+                if(!enemy->IsAlive() || !enemy->CanBeHit()) continue;
                 if(bullet->GetCollider().IsCollidingWith(enemy->GetCollider()))
                 {
                     TraceLog(LOG_INFO, "HIT! Bullet hit enemy");
                     bullet->Deactivate();
-                    enemy->Deactivate();
+                    enemy->Kill();
                     break;
                 }
             }
