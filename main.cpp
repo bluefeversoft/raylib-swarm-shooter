@@ -65,11 +65,7 @@ int main()
 
         if (IsKeyPressed(KEY_L))
         {
-            for (int i = 0; i < 12; i++)
-            {
-                enemies.Spawn({RandomFloat(0.0f, GameConfig::MAP_W),
-                               RandomFloat(0.0f, GameConfig::MAP_H)});
-            }
+            enemies.SpawnBatch(12);
         }
 
         GI::get().Update();
@@ -101,6 +97,15 @@ int main()
             }
         }
 
+        for (auto& enemy : enemies.GetPool())
+        {
+            if(!enemy->IsAlive() || !enemy->CanBeHit()) continue;
+            if(player.GetCollider().IsCollidingWith(enemy->GetCollider()))
+            {
+                player.Hit();
+            }
+        }
+
         camera.target = player.GetPosition();
 
         camera.target.x = std::clamp(camera.target.x, halfW, GameConfig::MAP_W - halfW);
@@ -121,7 +126,8 @@ int main()
         DrawText(TextFormat("Camera: %.0f,%.0f", camera.target.x, camera.target.y), 256, GameConfig::BASE_H - 24, 20, LIME);
         DrawText(TextFormat("Aim: %.1f", GI::get().State().aimAngle), 512, GameConfig::BASE_H - 24, 20, LIME);
 
-        DrawText(TextFormat("Bullets: %d/%d  Enemies: %d/%d",
+        DrawText(TextFormat("HP: %d/%d  Bullets: %d/%d  Enemies: %d/%d",
+                            player.GetHealth(), player.GetMaxHealth(),
                             bullets.CountAlive(), bullets.GetPoolTotal(),
                             enemies.CountAlive(), enemies.GetPoolTotal()),
                  700, GameConfig::BASE_H - 24, 20, LIME);
