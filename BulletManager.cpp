@@ -19,6 +19,11 @@ void BulletManager::Spawn(Vector2 pos, float angleDeg)
 
 }
 
+void BulletManager::DeactivateAll()
+{
+    for (auto& bullet : _pool) bullet->Deactivate();
+}
+
 void BulletManager::Update(float dt)
 {
     for (const auto& b : _pool) b->Update(dt);

@@ -11,6 +11,12 @@
 #include "Player.hpp"
 #include "EnemyManager.hpp"
 
+enum class GameState
+{
+    Playing,
+    GameOver
+};
+
 int main()
 {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -47,69 +53,94 @@ int main()
 
     BulletManager bullets;
 
+    int wave = 1;
     EnemyManager enemies;
     enemies.Init(&player);
-    enemies.Spawn({GameConfig::MAP_W * 0.5f + 200.0f, GameConfig::MAP_H * 0.5f});
+    enemies.SpawnBatch(GameConfig::WAVE_ENEMY_BASE + GameConfig::WAVE_ENEMY_RAMP * wave);
+
+    GameState gameState = GameState::Playing;
 
     while (!WindowShouldClose())
     {
         if (IsKeyPressed(KEY_Q))
             break;
-        if(IsKeyPressed(KEY_ESCAPE))
+        if (IsKeyPressed(KEY_ESCAPE))
         {
-            if(IsCursorHidden()) EnableCursor();
-            else DisableCursor();
+            if (IsCursorHidden())
+                EnableCursor();
+            else
+                DisableCursor();
         }
         if (IsKeyPressed(KEY_F1))
             GameConfig::SHOW_DEBUG = !GameConfig::SHOW_DEBUG;
 
-        if (IsKeyPressed(KEY_L))
+        if (enemies.IsBatchComplete())
         {
-            enemies.SpawnBatch(12);
+            wave++;
+            enemies.SpawnBatch(GameConfig::WAVE_ENEMY_BASE + GameConfig::WAVE_ENEMY_RAMP * wave);
+        }
+
+        if (gameState == GameState::GameOver && IsKeyPressed(KEY_R))
+        {
+            player.Reset();
+            player.SetPosition({GameConfig::MAP_W * 0.5f, GameConfig::MAP_H * 0.5f});
+            bullets.DeactivateAll();
+            enemies.DeactivateAll();
+            gameState = GameState::Playing;
+            wave = 1;
+            enemies.SpawnBatch(GameConfig::WAVE_ENEMY_BASE + GameConfig::WAVE_ENEMY_RAMP * wave);
         }
 
         GI::get().Update();
 
         float dt = GetFrameTime();
 
-        if (GI::get().State().shoot)
+        if (gameState == GameState::Playing)
         {
-            bullets.Spawn(player.GetFiringPosition(), GI::get().State().aimAngle);
-        }
-
-        player.Update(dt);
-        bullets.Update(dt);
-        enemies.Update(dt);
-
-        for (auto& bullet : bullets.GetPool())
-        {
-            if(!bullet->IsAlive()) continue;
-            for (auto& enemy : enemies.GetPool())
+            if (GI::get().State().shoot)
             {
-                if(!enemy->IsAlive() || !enemy->CanBeHit()) continue;
-                if(bullet->GetCollider().IsCollidingWith(enemy->GetCollider()))
+                bullets.Spawn(player.GetFiringPosition(), GI::get().State().aimAngle);
+            }
+
+            player.Update(dt);
+            bullets.Update(dt);
+            enemies.Update(dt);
+
+            for (auto &bullet : bullets.GetPool())
+            {
+                if (!bullet->IsAlive())
+                    continue;
+                for (auto &enemy : enemies.GetPool())
                 {
-                    TraceLog(LOG_INFO, "HIT! Bullet hit enemy");
-                    bullet->Deactivate();
-                    enemy->Kill();
-                    break;
+                    if (!enemy->IsAlive() || !enemy->CanBeHit())
+                        continue;
+                    if (bullet->GetCollider().IsCollidingWith(enemy->GetCollider()))
+                    {
+                        TraceLog(LOG_INFO, "HIT! Bullet hit enemy");
+                        bullet->Deactivate();
+                        enemy->Kill();
+                        break;
+                    }
                 }
             }
-        }
 
-        for (auto& enemy : enemies.GetPool())
-        {
-            if(!enemy->IsAlive() || !enemy->CanBeHit()) continue;
-            if(player.GetCollider().IsCollidingWith(enemy->GetCollider()))
+            for (auto &enemy : enemies.GetPool())
             {
-                player.Hit();
+                if (!enemy->IsAlive() || !enemy->CanBeHit())
+                    continue;
+                if (player.GetCollider().IsCollidingWith(enemy->GetCollider()))
+                {
+                    player.Hit();
+                }
             }
+
+            camera.target = player.GetPosition();
+
+            camera.target.x = std::clamp(camera.target.x, halfW, GameConfig::MAP_W - halfW);
+            camera.target.y = std::clamp(camera.target.y, halfH, GameConfig::MAP_H - halfH);
+
+            if (player.IsDead()) gameState = GameState::GameOver;
         }
-
-        camera.target = player.GetPosition();
-
-        camera.target.x = std::clamp(camera.target.x, halfW, GameConfig::MAP_W - halfW);
-        camera.target.y = std::clamp(camera.target.y, halfH, GameConfig::MAP_H - halfH);
 
         BeginTextureMode(canvas);
         ClearBackground(BLACK);
@@ -126,11 +157,28 @@ int main()
         DrawText(TextFormat("Camera: %.0f,%.0f", camera.target.x, camera.target.y), 256, GameConfig::BASE_H - 24, 20, LIME);
         DrawText(TextFormat("Aim: %.1f", GI::get().State().aimAngle), 512, GameConfig::BASE_H - 24, 20, LIME);
 
-        DrawText(TextFormat("HP: %d/%d  Bullets: %d/%d  Enemies: %d/%d",
+        DrawText(TextFormat("WV:%d  HP: %d/%d  Bullets: %d/%d  Enemies: %d/%d",
+                            wave,
                             player.GetHealth(), player.GetMaxHealth(),
                             bullets.CountAlive(), bullets.GetPoolTotal(),
                             enemies.CountAlive(), enemies.GetPoolTotal()),
                  700, GameConfig::BASE_H - 24, 20, LIME);
+
+        if (gameState == GameState::GameOver)
+        {
+            DrawRectangle(0, 0, GameConfig::BASE_W, GameConfig::BASE_H,
+                          ColorAlpha(BLACK, 0.7f));
+
+            const char* title = "GAME OVER";
+            int titleW = MeasureText(title, 60);
+            DrawText(title, (GameConfig::BASE_W - titleW) / 2,
+                     GameConfig::BASE_H / 2 - 60, 60, RED);
+            
+            const char* prompt = "Press R to restart";
+            int promptW = MeasureText(prompt, 32);
+            DrawText(prompt, (GameConfig::BASE_W - promptW) / 2,
+                     GameConfig::BASE_H / 2 + 12, 32, RAYWHITE);
+        }
         EndTextureMode();
 
         float scale = std::min(
