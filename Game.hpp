@@ -4,6 +4,7 @@
 #include "EnemyManager.hpp"
 #include "Player.hpp"
 #include "CollisionMap.hpp"
+#include "Minimap.hpp"
 
 
 enum class GameState { Playing, GameOver };
@@ -37,6 +38,7 @@ private:
     Camera2D _camera = {};
     BulletManager _bullets;
     EnemyManager _enemies;
+    Minimap _minimap;
     int _wave = 1;
     GameState _gameState = GameState::Playing;
 };
