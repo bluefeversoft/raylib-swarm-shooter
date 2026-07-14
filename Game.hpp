@@ -24,12 +24,13 @@ private:
     void drawWorld();
     void drawHUD();
     void drawGameOverOverlay();
+    void drawGetReadyOverlay();
     void updateEntities(float dt);
     void updateCamera();
     void updateShooting();
     void startWave(int n);
     void restart();
-    void updateWaves();
+    void updateWaves(float dt);
     void updateCollisions();
 
 
@@ -39,6 +40,9 @@ private:
     BulletManager _bullets;
     EnemyManager _enemies;
     Minimap _minimap;
-    int _wave = 1;
+    int _wave = 0;
+    float _waveTime = 0.0f;
+    bool _waveRunning = false;
+    float _pauseTimer = 0.0f;
     GameState _gameState = GameState::Playing;
 };

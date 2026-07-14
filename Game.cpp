@@ -24,7 +24,6 @@ Game::Game() : _player(RK::PLAYER)
     _camera.target = GameConfig::MapCenter();
 
     _enemies.Init(&_player);
-    startWave(_wave);
 }
 
 Game::~Game() {}
@@ -55,12 +54,17 @@ void Game::restart()
     _bullets.DeactivateAll();
     _enemies.DeactivateAll();
     _gameState = GameState::Playing;
-    startWave(1);
+    _waveRunning = false;
+    _wave = 0;
+    _pauseTimer = 0.0f;
 }
 
 void Game::startWave(int n)
 {
     _wave = n;
+    _waveTime = GameConfig::WAVE_TIME_LIMIT;
+    _waveRunning = true;
+    _pauseTimer = 0.0f;
     _enemies.SpawnBatch(GameConfig::WAVE_ENEMY_BASE + GameConfig::WAVE_ENEMY_RAMP * _wave);
 }
 
@@ -89,11 +93,29 @@ void Game::updateCollisions()
     }
 }
 
-void Game::updateWaves()
+void Game::updateWaves(float dt)
 {
-    if(_enemies.IsBatchComplete())
+    if(_waveRunning)
     {
-        startWave(_wave + 1);
+        _waveTime -= dt;
+        if(_waveTime < 0.0f) 
+        {
+            _gameState = GameState::GameOver;
+            _waveTime = 0.0f;
+            return;
+        }
+
+        if(_enemies.IsBatchComplete())
+        {
+            _waveRunning = false;
+            _pauseTimer = 0.0f;
+        }
+    }
+    else
+    {
+        _pauseTimer += dt;
+        if (_pauseTimer >= GameConfig::WAVE_PAUSE)
+            startWave(_wave + 1);
     }
 }
 
@@ -129,10 +151,23 @@ void Game::Update(float dt)
     updateEntities(dt);
     updateShooting();
     updateCollisions();
-    updateWaves();
+    updateWaves(dt);
     updateCamera();
 
     if (_player.IsDead()) _gameState = GameState::GameOver;
+}
+
+void Game::drawGetReadyOverlay()
+{
+    const char* title = TextFormat("Wave %d", _wave + 1);
+    int titleW = MeasureText(title, 60);
+    DrawText(title, (GameConfig::BASE_W - titleW) / 2,
+             GameConfig::BASE_H / 4 - 60, 60, RAYWHITE);
+
+    const char* prompt = "Get ready...";
+    int promptW = MeasureText(prompt, 32);
+    DrawText(prompt, (GameConfig::BASE_W - promptW) / 2,
+             GameConfig::BASE_H / 4 + 12, 32, GRAY);
 }
 
 void Game::drawGameOverOverlay()
@@ -170,8 +205,10 @@ void Game::drawHUD()
              256, GameConfig::BASE_H - 24, 20, LIME);
     DrawText(TextFormat("Aim: %.1f", GI::get().State().aimAngle),
              512, GameConfig::BASE_H - 24, 20, LIME);
-    DrawText(TextFormat("WV:%d  HP: %d/%d  Bullets: %d/%d  Enemies: %d/%d",
+             
+    DrawText(TextFormat("WV:%d  WT:%.1fs  HP: %d/%d  Bullets: %d/%d  Enemies: %d/%d",
                         _wave,
+                        _waveTime,
                         _player.GetHealth(), _player.GetMaxHealth(),
                         _bullets.CountAlive(), _bullets.GetPoolTotal(),
                         _enemies.CountAlive(), _enemies.GetPoolTotal()),
@@ -185,6 +222,7 @@ void Game::Draw(RenderTexture2D& canvas)
     drawWorld();
     drawHUD();
     _minimap.Draw();
+    if (_gameState == GameState::Playing && !_waveRunning) drawGetReadyOverlay();
     if (_gameState == GameState::GameOver) drawGameOverOverlay();
     EndTextureMode();
 }
