@@ -1,7 +1,11 @@
 #include "Enemy.hpp"
+
+#include "raylib.h"
+
 #include "ResourceKeys.hpp"
 #include "Player.hpp"
 #include "GameConfig.hpp"
+#include "SwarmUtils.hpp"
 
 
 Enemy::Enemy()

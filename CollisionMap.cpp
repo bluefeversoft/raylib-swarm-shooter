@@ -1,4 +1,7 @@
 #include "CollisionMap.hpp"
+
+#include "raylib.h"
+
 #include "ResourceManager.hpp"
 #include "GameConfig.hpp"
 

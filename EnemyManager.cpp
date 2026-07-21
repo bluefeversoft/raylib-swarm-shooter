@@ -1,6 +1,8 @@
 #include "EnemyManager.hpp"
+
 #include "raylib.h"
 #include "raymath.h"
+
 #include "GameConfig.hpp"
 #include "SwarmUtils.hpp"
 #include "Player.hpp"
@@ -37,19 +39,10 @@ void EnemyManager::SpawnBatch(int count)
 
 void EnemyManager::Spawn(Vector2 pos)
 {
-    for (auto& enemy : _pool)
-    {
-        if (!enemy->IsAlive())
-        {
-            enemy->Activate(pos);
-            return;
-        }
-    }
+    auto* enemy = spawnInPool();
     
-    auto enemy = std::make_unique<Enemy>();
     enemy->Activate(pos);
     enemy->SetPlayer(_player);
-    _pool.push_back(std::move(enemy));
 
     TraceLog(LOG_INFO, "ENEMY_MGR: Pool growing (size: %d)", (int)_pool.size());
 }
@@ -68,15 +61,5 @@ void EnemyManager::Update(float dt)
             Spawn(pickSpawnPoint());
         }
     }
-    for (auto& enemy : _pool) enemy->Update(dt);
-}
-
-void EnemyManager::Draw()
-{
-    for (auto& enemy : _pool) enemy->Draw();
-}
-
-void EnemyManager::DeactivateAll()
-{
-    for (auto& enemy : _pool) enemy->Deactivate();
+    PoolManager<Enemy>::Update(dt);
 }

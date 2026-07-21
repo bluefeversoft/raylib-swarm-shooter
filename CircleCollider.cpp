@@ -1,6 +1,9 @@
 #include "CircleCollider.hpp"
-#include "GameConfig.hpp"
+
+#include "raylib.h"
 #include "raymath.h"
+
+#include "GameConfig.hpp"
 
 void CircleCollider::DrawDebug() const
 {

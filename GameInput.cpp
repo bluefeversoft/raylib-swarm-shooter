@@ -1,6 +1,9 @@
 #include "GameInput.hpp"
-#include "GameConfig.hpp"
+
+#include "raylib.h"
 #include "raymath.h"
+
+#include "GameConfig.hpp"
 
 void GameInput::Update()
 {   

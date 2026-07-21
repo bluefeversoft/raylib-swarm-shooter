@@ -1,4 +1,8 @@
 #include "Sprite.hpp"
+
+#include "raylib.h"
+
+#include "Transform2D.hpp"
 #include "ResourceManager.hpp"
 #include "GameConfig.hpp"
 
