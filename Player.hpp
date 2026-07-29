@@ -20,6 +20,7 @@ public:
 
     void Reset();
     void Hit();
+    void Heal(int amount);
     int GetHealth() const { return _health; }
     int GetMaxHealth() const { return _maxHealth; }
     bool IsDead() const { return _health <= 0; }

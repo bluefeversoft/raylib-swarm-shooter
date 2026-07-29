@@ -37,8 +37,10 @@ void HUD::Draw(int wave, float waveTime, bool waveRunning) const
     int fontSize = 24;
 
     const char* waveText = nullptr;
+    Color waveColor = WHITE;
     if(waveRunning)
     {
+        if(waveTime < 8.0f) waveColor = RED;
         waveText = TextFormat("Wave %d  %0.1fs", wave, waveTime);
     }
     else if (wave > 0)
@@ -49,7 +51,7 @@ void HUD::Draw(int wave, float waveTime, bool waveRunning) const
     if(waveText)
     {
         int textW = MeasureText(waveText, fontSize);
-        DrawText(waveText,  GameConfig::HALF_BASE_W - textW / 2, 18, fontSize, WHITE);
+        DrawText(waveText,  GameConfig::HALF_BASE_W - textW / 2, 18, fontSize, waveColor);
     }       
 
     for (int i = 0; i < _player->GetHealth(); i++)
