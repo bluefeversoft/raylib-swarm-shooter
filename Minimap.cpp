@@ -3,11 +3,12 @@
 #include "raylib.h"
 
 #include "EnemyManager.hpp"
+#include "BookManager.hpp"
 #include "Player.hpp"
 #include "GameConfig.hpp"
 
 
-void Minimap::Init(const Player& player, const EnemyManager& enemies)
+void Minimap::Init(const Player& player, const EnemyManager& enemies, const BookManager& books)
 {
     _x = GameConfig::BASE_W - GameConfig::MINIMAP_SIZE - GameConfig::MINIMAP_PAD;
     _y = GameConfig::BASE_H - GameConfig::MINIMAP_SIZE - GameConfig::MINIMAP_PAD;
@@ -15,6 +16,7 @@ void Minimap::Init(const Player& player, const EnemyManager& enemies)
     _scaleY = (float)GameConfig::MINIMAP_SIZE / GameConfig::MAP_H;
     _player = &player;
     _enemies = &enemies;
+    _books = &books;
 }
 
 void Minimap::drawDot(Vector2 worldPos, Color color) const
@@ -37,6 +39,12 @@ void Minimap::Draw() const
     {
         if (!enemy->IsAlive()) continue;
         drawDot(enemy->GetPosition(), RED);
+    }
+
+    for (const auto& book : _books->GetPool())
+    {
+        if (!book->IsAlive()) continue;
+        drawDot(book->GetPosition(), YELLOW);
     }
 
     drawDot(_player->GetPosition(), WHITE);

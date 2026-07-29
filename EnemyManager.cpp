@@ -15,19 +15,7 @@ void EnemyManager::Init(Player *player)
 
 Vector2 EnemyManager::pickSpawnPoint() const
 {
-    constexpr float MIN_DIST = 200.0f;
-    constexpr float MIN_DIST_SQ = MIN_DIST * MIN_DIST;
-
-    Vector2 playerPos = _player->GetPosition();
-    Vector2 canditate;
-
-    do {
-        canditate.x = RandomFloat(0.0f, GameConfig::MAP_W);
-        canditate.y = RandomFloat(0.0f, GameConfig::MAP_H);
-    } while(Vector2DistanceSqr(canditate, playerPos) < MIN_DIST_SQ);
-
-
-    return canditate;
+    return RandomSpawnPoint(_player->GetPosition(), 200.f);
 }
 
 void EnemyManager::SpawnBatch(int count)

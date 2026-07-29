@@ -4,8 +4,6 @@
 #include "HealthPotion.hpp"
 #include "PoolManager.hpp"
 
-#include <vector>
-#include <memory>
 
 class HealthPotionManager : public PoolManager<HealthPotion>
 {
