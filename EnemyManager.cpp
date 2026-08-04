@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "raymath.h"
 
+#include "ResourceKeys.hpp"
 #include "GameConfig.hpp"
 #include "SwarmUtils.hpp"
 #include "Player.hpp"
@@ -11,6 +12,27 @@
 void EnemyManager::Init(Player *player)
 {
     _player = player;
+
+    _defs = {
+        {
+            { RK::COCKROACH_MOVE, 64, 64, 8, 8.0f, 90.0f, true},
+            { RK::COCKROACH_DEATH, 64, 64, 32, 64.0f, 90.0f, false},
+            1.0f, 85.0f, 30.0f, 1.0f, 2.0f,
+            EnemyBehaviour::Retarget, 90.0f 
+        },
+        {
+            { RK::SCORPION_MOVE, 64, 64, 4, 4.0f, 90.0f, true},
+            { RK::SCORPION_DEATH, 64, 64, 8, 16.0f, 90.0f, false},
+            1.0f, 70.0f, 30.0f, 1.7f, 4.0f ,
+            EnemyBehaviour::Homing, 70.0f
+        },
+        {
+            { RK::KLIVER_MOVE, 64, 64, 8, 8.0f, 90.0f, true},
+            { RK::KLIVER_DEATH, 64, 64, 16, 32.0f, 90.0f, false},
+            1.0f, 110.0f, 30.0f, 2.0f, 3.0f ,
+            EnemyBehaviour::Retarget, 90.0f
+        }
+    };
 }
 
 Vector2 EnemyManager::pickSpawnPoint() const
@@ -25,10 +47,11 @@ void EnemyManager::SpawnBatch(int count)
     TraceLog(LOG_INFO, "ENEMY_MGR: Batch of %d enemies queued", count);
 }
 
-void EnemyManager::Spawn(Vector2 pos)
+void EnemyManager::Spawn(const EnemyDef& def, Vector2 pos)
 {
     auto* enemy = spawnInPool();
     
+    enemy->Init(def);
     enemy->Activate(pos);
     enemy->SetPlayer(_player);
 
@@ -46,7 +69,8 @@ void EnemyManager::Update(float dt)
         {
             _staggerTimer = _staggerInterval;
             _batchRemaining--;
-            Spawn(pickSpawnPoint());
+            int typeIndex = GetRandomValue(0, (int)_defs.size() - 1);
+            Spawn(_defs[typeIndex], pickSpawnPoint());
         }
     }
     PoolManager<Enemy>::Update(dt);
