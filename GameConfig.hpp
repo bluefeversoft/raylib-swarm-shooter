@@ -32,7 +32,7 @@ namespace GameConfig {
 
     // Player
     constexpr float PLAYER_INV_TIME = 1.5f;
-    constexpr int PLAYER_MAX_HEALTH = 3;
+    constexpr int PLAYER_MAX_HEALTH = 1;
     constexpr float PLAYER_COLLIDER_RADIUS = 22.0f;
     constexpr float PLAYER_SCALE = 0.3f;
     constexpr float PLAYER_SPEED = 200.0f;
@@ -53,6 +53,7 @@ namespace GameConfig {
     constexpr int WAVE_ENEMY_RAMP = 4;    
     constexpr float WAVE_TIME_LIMIT = 45.0f;
     constexpr float WAVE_PAUSE = 2.0f;
+    constexpr int WAVE_BONUS_BASE = 50;
 
     // Minimap
     constexpr int MINIMAP_SIZE = 150;

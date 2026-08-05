@@ -36,6 +36,8 @@ private:
     void restart();
     void updateWaves(float dt);
     void updateCollisions();
+    float accuracy() const;
+    void completeWave();
 
 
     Player _player;
@@ -54,4 +56,8 @@ private:
     bool _waveRunning = false;
     float _pauseTimer = 0.0f;
     GameState _gameState = GameState::Playing;
+    int _shotsFired = 0;
+    int _killCount = 0;
+    int _score = 0;
+    int _lastWaveBonus = 0;
 };
