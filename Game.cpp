@@ -31,6 +31,7 @@ Game::Game() : _player(RK::PLAYER)
 
     _enemies.Init(&_player);
     _books.Init(&_player);
+
 }
 
 Game::~Game() {}
@@ -50,6 +51,7 @@ bool Game::HandleInput()
 
     if (_gameState == GameState::GameOver && IsKeyPressed(KEY_R))
         restart();
+
 
     return false;
 }

@@ -28,6 +28,8 @@ void Enemy::Init(const EnemyDef& def)
     _retargetMax = def.retargetMax;
     _behaviour = def.behaviour;
     _turnSpeed = def.turnSpeed;
+    _spawnPuff.Init(def.spawnPuff);
+    _deathPuff.Init(def.deathPuff);
 }
 
 
@@ -37,6 +39,7 @@ void Enemy::Kill()
 
     _state = EnemyState::Dying;
     _spriteDeath.Reset();
+    _deathPuff.Emit(_transform.position);
 }
 
 void Enemy::Retarget()
@@ -61,6 +64,8 @@ void Enemy::homingSteer(float dt)
 
 void Enemy::Update(float dt)
 {
+    _spawnPuff.Update(dt);
+    _deathPuff.Update(dt);
     if(!_alive) return;
 
     switch (_state)
@@ -81,7 +86,7 @@ void Enemy::Update(float dt)
         break;
     case EnemyState::Dying:
         _spriteDeath.Update(dt);
-        if(_spriteDeath.finished) Deactivate();
+        if(_spriteDeath.finished && _deathPuff.IsIdle()) Deactivate();
     
     default:
         break;
@@ -92,10 +97,12 @@ void Enemy::Activate(Vector2 position)
 {
     _alive = true;
     _transform.position = position;
+    _transform.LookAt(_player->GetPosition());
     _retargetTimer = 0.0f;
     _state = EnemyState::Moving;
     _spriteDeath.Reset();
     _spriteMove.Reset();
+    _spawnPuff.Emit(position);
 }
 
 void Enemy::Deactivate()
@@ -117,6 +124,8 @@ void Enemy::Draw()
         _spriteDeath.Draw(_transform);
     }
     _collider.DrawDebug();
+    _spawnPuff.Draw();
+    _deathPuff.Draw();
 }
 
 void Enemy::SetPosition(Vector2 position)

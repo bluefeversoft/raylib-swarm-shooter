@@ -23,8 +23,6 @@ inline float AngleToTargetDeg(Vector2 from, Vector2 to)
     return atan2f(delta.y, delta.x) * RAD2DEG;
 }
 
-
-
 inline Vector2 RandomSpawnPoint(Vector2 avoidPosition, float minDistance)
 {
     float minDistSq = minDistance * minDistance;
