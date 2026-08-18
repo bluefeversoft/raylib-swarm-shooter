@@ -10,10 +10,11 @@
 #include "HUD.hpp"
 #include "HealthPotionManager.hpp"
 #include "BookManager.hpp"
+#include "MusicPlayer.hpp"
 
 
 
-enum class GameState { Playing, GameOver };
+enum class GameState { Menu, Playing, GameOver };
 
 
 class Game
@@ -30,6 +31,7 @@ private:
     void drawWorld();
     void drawGameOverOverlay();
     void drawGetReadyOverlay();
+    void drawStartScreen();
     void updateEntities(float dt);
     void updateCamera();
     void updateShooting();
@@ -51,12 +53,14 @@ private:
     Minimap _minimap;
     DebugOverlay _debugOverlay;
     HUD _hud;
+    MusicPlayer _music;
+
     int _wave = 0;
     int _waveBookCount = 0;
     float _waveTime = 0.0f;
     bool _waveRunning = false;
     float _pauseTimer = 0.0f;
-    GameState _gameState = GameState::Playing;
+    GameState _gameState = GameState::Menu;
     int _shotsFired = 0;
     int _killCount = 0;
     int _score = 0;
